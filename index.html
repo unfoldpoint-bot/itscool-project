@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI CBSE Class 12 Expert</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background: #111;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    select, input[type="text"], textarea {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      border-radius: 6px;
+      border: none;
+      font-size: 16px;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .message {
+      background: #222;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .user {
+      background: #005f73;
+      align-self: flex-end;
+    }
+
+    .ai {
+      background: #1a1a40;
+      align-self: flex-start;
+    }
+
+    .controls {
+      padding: 10px 20px;
+      background: #111;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      background: #00d4c4;
+      color: #000;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00a999;
+    }
+
+    #apiKey {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🤖 AI CBSE Class 12 Solver</h2>
+    <span>
+      Subject:
+      <select id="subject">
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Math</option>
+        <option>Biology</option>
+        <option>English</option>
+        <option>Painting</option>
+        <option>Physical Education</option>
+        <option>Music</option>
+      </select>
+    </span>
+  </header>
+
+  <div class="chat-container" id="chatBox"></div>
+
+  <div class="controls">
+    <input type="text" id="apiKey" placeholder="Paste your OpenAI API key (not stored)" />
+    <textarea id="userInput" placeholder="Ask a question related to selected subject..."></textarea>
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+
+    function addMessage(text, sender = "ai") {
+      const msg = document.createElement("div");
+      msg.className = "message " + sender;
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput").value.trim();
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const subject = document.getElementById("subject").value;
+
+      if (!input) return;
+      addMessage("🧑‍🎓 " + input, "user");
+
+      document.getElementById("userInput").value = "";
+
+      // Fallback for math/logic offline
+      if (!apiKey) {
+        const offlineAnswer = simpleSolver(input);
+        addMessage("🧠 " + offlineAnswer);
+        return;
+      }
+
+      try {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + apiKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "gpt-3.5-turbo",
+            messages: [
+              { role: "system", content: `You are a Class 12 CBSE ${subject} expert. Use only the latest 2025-2026 syllabus.` },
+              { role: "user", content: input }
+            ],
+            temperature: 0.7
+          }),
+        });
+
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content;
+        addMessage("🤖 " + (reply || "No response."));
+      } catch (err) {
+        addMessage("⚠️ Failed to connect. Please check your key or connection.");
+      }
+    }
+
+    function simpleSolver(q) {
+      const txt = q.toLowerCase();
+      if (txt.includes("apple") || txt.includes("mango")) {
+        const nums = txt.match(/\d+/g)?.map(Number) || [];
+        return `Total fruits: ${nums.reduce((a,b)=>a+b,0)}`;
+      } else if (txt.includes("speed") && txt.includes("distance")) {
+        return "Speed = Distance / Time. Example: 60km / 2hr = 30 km/hr";
+      } else if (txt.includes("si unit")) {
+        return "SI Unit Examples: Length - meter, Mass - kg, Time - second";
+      } else if (txt.includes("periodic table")) {
+        return "Periodic Table: Hydrogen(1), Helium(2), Lithium(3), Beryllium(4)...";
+      }
+      return "This is an offline fallback. For better answers, please enter your API key.";
+    }
+  </script>
+</body>
+</html>

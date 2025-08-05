@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login / Signup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h2 {
+      color: #00fff7;
+    }
+
+    form {
+      background: #1c1c1c;
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    input, select {
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px;
+      background: #00fff7;
+      border: none;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00c4b7;
+    }
+
+    .toggle {
+      margin-bottom: 20px;
+    }
+
+    .info {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Login / Signup</h2>
+
+  <div class="toggle">
+    <select id="mode" onchange="toggleMode()">
+      <option value="signup">Signup</option>
+      <option value="login">Login</option>
+      <option value="otp">OTP Login</option>
+    </select>
+  </div>
+
+  <form id="userForm">
+    <input type="text" id="user" placeholder="Email or Phone" required>
+    <input type="password" id="pass" placeholder="Password or OTP" required>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="info">
+    User data will be saved to a .txt file on your device
+  </div>
+
+  <script>
+    const form = document.getElementById("userForm");
+    const modeSelect = document.getElementById("mode");
+
+    function toggleMode() {
+      const passField = document.getElementById("pass");
+      if (modeSelect.value === "otp") {
+        passField.placeholder = "Enter OTP";
+        passField.type = "text";
+      } else {
+        passField.placeholder = "Password";
+        passField.type = "password";
+      }
+    }
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const mode = modeSelect.value;
+      const user = document.getElementById("user").value;
+      const pass = document.getElementById("pass").value;
+
+      if (!user || !pass) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      const entry = `MODE: ${mode.toUpperCase()}\nUser: ${user}\nPassword/OTP: ${pass}\n\n`;
+
+      const blob = new Blob([entry], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${user.replace(/[^a-zA-Z0-9]/g, "_")}_login.txt`;
+      link.click();
+
+      localStorage.setItem("user", user); // Pass user to index.html
+      window.open("index.html", "_blank");
+    });
+  </script>
+</body>
+</html>
